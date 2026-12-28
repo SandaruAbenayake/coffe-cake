@@ -1,0 +1,3 @@
+import jwt from 'jsonwebtoken';
+import Owner from '../models/Owner.js';
+export async function requireOwner(req, res, next) { const token = req.cookies?.owner_token || req.headers.authorization?.replace('Bearer ', ''); if (!token) return res.status(401).json({ message: 'Owner login required' }); try { const payload = jwt.verify(token, process.env.JWT_SECRET); const owner = await Owner.findById(payload.id).select('username role tokenVersion'); if (!owner || owner.role !== 'owner' || owner.tokenVersion !== payload.tokenVersion) return res.status(401).json({ message: 'Session expired' }); req.owner = owner; next(); } catch { return res.status(401).json({ message: 'Session expired' }); } }

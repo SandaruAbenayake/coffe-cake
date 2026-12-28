@@ -1,0 +1,2 @@
+import { Router } from 'express'; import { login,logout,me } from '../controllers/authController.js'; import { requireOwner } from '../middleware/authMiddleware.js'; import { validate } from '../middleware/validate.js'; import { loginSchema } from '../validation/schemas.js';
+const router=Router(); router.post('/login',validate(loginSchema),login); router.post('/logout',requireOwner,logout); router.get('/me',requireOwner,me); export default router;

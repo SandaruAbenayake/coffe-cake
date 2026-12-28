@@ -1,0 +1,4 @@
+import mongoose from 'mongoose';
+const branchSchema = new mongoose.Schema({ name: { type: String, required: true, trim: true, maxlength: 120 }, address: { type: String, default: '', maxlength: 300 }, hours: { type: String, default: '', maxlength: 160 }, map: { type: String, default: '', maxlength: 500 } }, { _id: false });
+const settingsSchema = new mongoose.Schema({ key: { type: String, default: 'global', unique: true, required: true }, snowEnabled: { type: Boolean, default: false }, keviliEnabled: { type: Boolean, default: false }, orderingOpen: { type: Boolean, default: true }, announcement: { type: String, default: '', maxlength: 300 }, branches: { type: [branchSchema], default: [] }, hours: { type: String, default: 'Hours to be confirmed', maxlength: 160 } }, { timestamps: true });
+export default mongoose.model('Settings', settingsSchema);
