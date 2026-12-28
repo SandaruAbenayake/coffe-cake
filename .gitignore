@@ -3,3 +3,5 @@ dist/
 backend/.env
 backend/uploads/*
 !.gitkeep
+
+.DS_Store
