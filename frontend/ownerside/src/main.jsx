@@ -30,6 +30,8 @@ function ProductModal({ product, onClose, onSaved }) {
     const form = new FormData(e.currentTarget);
     if (!product && !form.get('image').name) { setError('Please choose an image.'); return; }
     const variants = ['Regular', 'Large'].map(name => ({ name, price: Number(form.get(`${name.toLowerCase()}Price`)), isAvailable: true })).filter(item => Number.isFinite(item.price) && item.price >= 0);
+    form.delete('regularPrice');
+    form.delete('largePrice');
     form.append('variants', JSON.stringify(variants));
     try {
       const r = await fetch(`${API}/products${product ? `/${product._id}` : ''}`, { method: product ? 'PUT' : 'POST', credentials: 'include', body: form });
