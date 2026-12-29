@@ -31,7 +31,7 @@ function ProductModal({ product, onClose, onSaved }) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     if (!product && !form.get('image').name) { setError('Please choose an image.'); return; }
-    const variants = ['Regular', 'Large'].map(name => ({ name, price: Number(form.get(`${name.toLowerCase()}Price`)), isAvailable: true })).filter(item => Number.isFinite(item.price) && item.price >= 0);
+    const variants = ['Regular', 'Large'].map(name => { const value = form.get(`${name.toLowerCase()}Price`); return value !== '' ? { name, price: Number(value), isAvailable: true } : null; }).filter(item => item && Number.isFinite(item.price) && item.price >= 0);
     form.delete('regularPrice');
     form.delete('largePrice');
     form.append('variants', JSON.stringify(variants));
