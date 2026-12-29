@@ -23,10 +23,14 @@ function Login({ onLogin }) {
 function ProductModal({ product, onClose, onSaved }) {
   const [preview, setPreview] = useState(product?.imageUrl || '');
   const [error, setError] = useState('');
+  const regular = product?.variants?.find(item => item.name === 'Regular');
+  const large = product?.variants?.find(item => item.name === 'Large');
   async function submit(e) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     if (!product && !form.get('image').name) { setError('Please choose an image.'); return; }
+    const variants = ['Regular', 'Large'].map(name => ({ name, price: Number(form.get(`${name.toLowerCase()}Price`)), isAvailable: true })).filter(item => Number.isFinite(item.price) && item.price >= 0);
+    form.append('variants', JSON.stringify(variants));
     try {
       const r = await fetch(`${API}/products${product ? `/${product._id}` : ''}`, { method: product ? 'PUT' : 'POST', credentials: 'include', body: form });
       const data = await r.json();
@@ -34,7 +38,7 @@ function ProductModal({ product, onClose, onSaved }) {
       onSaved(); onClose();
     } catch (err) { setError(err.message); }
   }
-  return <div className="modal-backdrop"><div className="product-modal"><button className="close" onClick={onClose}><X/></button><p className="eyebrow">{product ? 'EDIT MENU ITEM' : 'NEW MENU ITEM'}</p><h2>{product ? 'Refine this favourite.' : 'Add something lovely.'}</h2><form onSubmit={submit}><label>Product image<div className="image-picker">{preview ? <img src={preview} alt="Preview"/> : <><ImagePlus size={28}/><span>Choose a cake or coffee image</span><small>JPG, PNG, WEBP · max 5MB</small></>}<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required={!product} onChange={e => e.target.files[0] && setPreview(URL.createObjectURL(e.target.files[0]))}/></div></label><div className="modal-grid"><label>Name<input name="name" required defaultValue={product?.name || ''}/></label><label>Price (LKR)<input name="price" type="number" min="0" required defaultValue={product?.price || ''}/></label><label>Category<select name="category" defaultValue={product?.category || 'Cakes'}><option>Coffee</option><option>Cakes</option><option>Desserts</option><option>Short Eats</option></select></label><label>Description<input name="description" defaultValue={product?.description || ''}/></label></div><label className="availability"><input name="isAvailable" type="checkbox" defaultChecked={product?.isAvailable ?? true}/> Available for customers</label>{error && <p className="modal-error">{error}</p>}<button className="save-product" type="submit">{product ? 'Save changes' : 'Publish item'} <Plus size={16}/></button></form></div></div>;
+  return <div className="modal-backdrop"><div className="product-modal"><button className="close" onClick={onClose}><X/></button><p className="eyebrow">{product ? 'EDIT MENU ITEM' : 'NEW MENU ITEM'}</p><h2>{product ? 'Refine this favourite.' : 'Add something lovely.'}</h2><form onSubmit={submit}><label>Product image<div className="image-picker">{preview ? <img src={preview} alt="Preview"/> : <><ImagePlus size={28}/><span>Choose a cake or coffee image</span><small>JPG, PNG, WEBP · max 5MB</small></>}<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required={!product} onChange={e => e.target.files[0] && setPreview(URL.createObjectURL(e.target.files[0]))}/></div></label><div className="modal-grid"><label>Name<input name="name" required defaultValue={product?.name || ''}/></label><label>Base price (LKR)<input name="price" type="number" min="0" required defaultValue={product?.price || ''}/></label><label>Category<select name="category" defaultValue={product?.category || 'Cakes'}><option>Coffee</option><option>Cakes</option><option>Desserts</option><option>Short Eats</option></select></label><label>Description<input name="description" defaultValue={product?.description || ''}/></label><label>Regular price (optional)<input name="regularPrice" type="number" min="0" defaultValue={regular?.price ?? ''}/></label><label>Large price (optional)<input name="largePrice" type="number" min="0" defaultValue={large?.price ?? ''}/></label></div><label className="availability"><input name="isAvailable" type="checkbox" defaultChecked={product?.isAvailable ?? true}/> Available for customers</label>{error && <p className="modal-error">{error}</p>}<button className="save-product" type="submit">{product ? 'Save changes' : 'Publish item'} <Plus size={16}/></button></form></div></div>;
 }
 
 function NewsModal({ item, onClose, onSaved }) {
