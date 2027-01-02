@@ -10,7 +10,7 @@ export default function CoffeeHeroSection() {
       <h1 className="headline" id="coffee-hero-title">Sweet moments,<br /><em>brewed slowly.</em></h1>
       <p className="coffee-hero-description">Celebration cakes, Italian coffee and small reasons to stay at the table a little longer.</p>
       <div className="coffee-hero-actions">
-        <a className="coffee-hero-button coffee-hero-button-primary" href="#order">Order now <ArrowRight size={16} /></a>
+        <a className="coffee-hero-button coffee-hero-button-primary" href="#gallery">Explore the shop <ArrowRight size={16} /></a>
         <a className="coffee-hero-button coffee-hero-button-secondary" href="#menu">View menu</a>
       </div>
     </div>

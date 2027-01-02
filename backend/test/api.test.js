@@ -16,7 +16,6 @@ if (!testDatabaseUrl) {
   const { default: app } = await import('../src/app.js');
   const { default: Owner } = await import('../src/models/Owner.js');
   const { default: Product } = await import('../src/models/Product.js');
-  const { default: Order } = await import('../src/models/Order.js');
 
   let server;
   let baseUrl;
@@ -25,7 +24,7 @@ if (!testDatabaseUrl) {
 
   before(async () => {
     await mongoose.connect(testDatabaseUrl);
-    await Promise.all([Owner.deleteMany({}), Product.deleteMany({}), Order.deleteMany({})]);
+    await Promise.all([Owner.deleteMany({}), Product.deleteMany({})]);
     await Owner.create({ username: 'test-owner', passwordHash: await bcrypt.hash('test-password-123', 4), role: 'owner' });
     product = await Product.create({ name: 'Test Coffee', description: 'Test item', category: 'Coffee', price: 850, isAvailable: true });
     server = app.listen(0);
@@ -34,7 +33,7 @@ if (!testDatabaseUrl) {
   });
 
   after(async () => {
-    await Promise.all([Owner.deleteMany({}), Product.deleteMany({}), Order.deleteMany({})]);
+    await Promise.all([Owner.deleteMany({}), Product.deleteMany({})]);
     await mongoose.disconnect();
     await new Promise(resolve => server.close(resolve));
   });
@@ -54,14 +53,9 @@ if (!testDatabaseUrl) {
     assert.equal(products[0].price, 850);
   });
 
-  test('order endpoint snapshots the database price and calculates the total', async () => {
-    const response = await fetch(`${baseUrl}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://test.local' }, body: JSON.stringify({ customerName: 'Test Customer', nic: '123456789V', whatsappNumber: '0770460652', fulfilment: 'pickup', preferredDate: new Date(Date.now() + 86400000).toISOString(), items: [{ productId: String(product._id), quantity: 2 }] }) });
-    assert.equal(response.status, 201);
-    const data = await response.json();
-    const order = await Order.findById(data.id).lean();
-    assert.equal(order.items[0].price, 850);
-    assert.equal(order.items[0].name, 'Test Coffee');
-    assert.equal(order.total, 1700);
+  test('ordering endpoint is not exposed', async () => {
+    const response = await fetch(`${baseUrl}/api/orders`);
+    assert.equal(response.status, 404);
   });
 
   test('owner-only product endpoint requires the session cookie', async () => {

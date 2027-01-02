@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { CakeSlice, ClipboardPenLine, Coffee } from 'lucide-react';
+import { CakeSlice, Coffee, Heart } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import IceDropSection from './IceDropSection.jsx';
@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 const offerings = [
   { label: 'Coffee', icon: Coffee, text: 'Thoughtfully prepared coffee for slow mornings, quick catch-ups and everything between.' },
   { label: 'Cakes', icon: CakeSlice, text: 'A rotating selection of cakes and sweet treats made for everyday rewards and special moments.' },
-  { label: 'Custom orders', icon: ClipboardPenLine, text: 'Tell us what you have in mind and we will confirm availability, details and timing with you.' }
+  { label: 'Shared moments', icon: Heart, text: 'A warm atmosphere, thoughtful service and small details that make time together feel special.' }
 ];
 
 export default function OurStorySection() {

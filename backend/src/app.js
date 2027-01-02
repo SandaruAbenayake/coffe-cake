@@ -7,9 +7,10 @@ import mongoose from 'mongoose';
 import path from 'node:path';
 import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productRoutes.js';
-import orderRoutes from './routes/orderRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import newsRoutes from './routes/newsRoutes.js';
+import testimonialRoutes from './routes/testimonialRoutes.js';
+import galleryRoutes from './routes/galleryRoutes.js';
 import { errorMiddleware } from './middleware/errorMiddleware.js';
 import { csrfProtection } from './middleware/csrfMiddleware.js';
 import { validateRequiredEnv } from './config/validateEnv.js';
@@ -30,14 +31,13 @@ app.use(csrfProtection);
 app.use('/uploads', express.static(path.resolve('uploads')));
 
 const loginRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: 'draft-8', legacyHeaders: false, message: { message: 'Too many login attempts. Try again later.' } });
-const orderRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, standardHeaders: 'draft-8', legacyHeaders: false, message: { message: 'Too many order submissions. Try again later.' } });
 app.use('/api/auth/login', loginRateLimit);
-app.use('/api/orders', orderRateLimit);
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
-app.use('/api/orders', orderRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/news', newsRoutes);
+app.use('/api/testimonials', testimonialRoutes);
+app.use('/api/gallery', galleryRoutes);
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use(errorMiddleware);
 

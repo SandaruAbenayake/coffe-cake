@@ -4,7 +4,6 @@ const defaults = {
   key: 'global',
   snowEnabled: false,
   keviliEnabled: false,
-  orderingOpen: true,
   announcement: '',
   branches: [],
   hours: 'Hours to be confirmed'
@@ -12,7 +11,8 @@ const defaults = {
 
 export async function getSettings(req, res) {
   const settings = await Settings.findOne({ key: 'global' }).lean();
-  res.json(settings || defaults);
+  if (!settings) return res.json(defaults);
+  res.json(settings);
 }
 
 export async function updateSettings(req, res) {
